@@ -24,6 +24,16 @@ public class TaskController {
         return ResponseEntity.ok(tasks);
     }
 
+    // GET /api/tasks/{id} - Obtener una tarea por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+        Task task = taskService.getTaskById(id);
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(task);
+    }
+
     // POST /api/tasks - Crear una nueva tarea
     @PostMapping
     public ResponseEntity<Task> createTask(@RequestBody Task task){
@@ -45,12 +55,9 @@ public class TaskController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         boolean deleted = taskService.deleteTask(id);
-
         if (!deleted) {
             return ResponseEntity.notFound().build();
         }
-
         return ResponseEntity.noContent().build();
     }
-
 }

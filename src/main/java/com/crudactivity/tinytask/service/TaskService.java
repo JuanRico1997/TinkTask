@@ -1,70 +1,88 @@
 package com.crudactivity.tinytask.service;
 
 import com.crudactivity.tinytask.model.Task;
+import com.crudactivity.tinytask.repository.TaskRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Service para la lógica de negocio de tareas.
+ * Esta capa se comunica con el Repository para acceder a los datos.
+ */
 @Service
 public class TaskService {
 
-    //Lista que almacena las tareas en memoria
-    private final List<Task> tasks = new ArrayList<>();
+    @Autowired
+    private TaskRepository taskRepository;
 
-    //Contador para generar IDs unicos
-    private final AtomicLong idCounter = new AtomicLong();
-
-    //Obtener todas las tareas
+    /**
+     * Obtiene todas las tareas
+     * @return Lista con todas las tareas
+     */
     public List<Task> getAllTasks() {
-        return new ArrayList<>(tasks);
+        return taskRepository.findAll();
     }
 
-    //Crear una nueva tarea
-    public Task createTask(Task task){
-        //Asignar ID unico
-        task.setId(idCounter.getAndIncrement());
-
-        //Si done es null,establecer false por defecto
-        if(task.getDone() == null){
-            task.setDone(false);
+    /**
+     * Crea una nueva tarea
+     * @param task La tarea a crear
+     * @return La tarea creada con su ID asignado
+     */
+    public Task createTask(Task task) {
+        // Validación: el título no puede estar vacío
+        if (task.getTitle() == null || task.getTitle().trim().isEmpty()) {
+            throw new IllegalArgumentException("El título de la tarea no puede estar vacío");
         }
 
-        //Agregar a la lista
-        tasks.add(task);
-
-        return task;
+        return taskRepository.save(task);
     }
 
-    //Buscar una tarea por ID
-    public Task getTaskById(Long id){
-        return tasks.stream()
-                .filter(task -> task.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    /**
+     * Busca una tarea por ID
+     * @param id El ID de la tarea
+     * @return La tarea encontrada, o null si no existe
+     */
+    public Task getTaskById(Long id) {
+        return taskRepository.findById(id).orElse(null);
     }
 
-    //Alternar el estado de una tarea (done:true <-> false)
-    public Task toggleTask(Long id){
+    /**
+     * Alterna el estado de una tarea (done: true <-> false)
+     * @param id El ID de la tarea
+     * @return La tarea actualizada, o null si no existe
+     */
+    public Task toggleTask(Long id) {
         Task task = getTaskById(id);
-        if(task == null){
-            return null;//Tarea no encontrada
+        if (task == null) {
+            return null; // Tarea no encontrada
         }
-        //Cambiar el estado
+
+        // Cambiar el estado
         task.setDone(!task.getDone());
-        return task;
+
+        // Actualizar en el repository
+        return taskRepository.update(task);
     }
 
-    //Eliminar una tarea
-    public boolean deleteTask(Long id){
-        Task task = getTaskById(id);
-        if(task == null){
-            return false;//Tarea no encontrada
+    /**
+     * Elimina una tarea
+     * @param id El ID de la tarea a eliminar
+     * @return true si se eliminó, false si no existía
+     */
+    public boolean deleteTask(Long id) {
+        if (!taskRepository.existsById(id)) {
+            return false; // Tarea no encontrada
         }
-        tasks.remove(task);
-        return true;
+        return taskRepository.deleteById(id);
     }
 
-
+    /**
+     * Cuenta el número total de tareas
+     * @return El número de tareas
+     */
+    public long countTasks() {
+        return taskRepository.count();
+    }
 }

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinkTask - Gestor de Tareas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Contenedor principal -->
+<div class="container">
+
+    <!-- Encabezado con título y estadísticas -->
+    <header class="header">
+        <div class="header-top">
+            <h1>📝 TinkTask Manager</h1>
+            <button id="refreshBtn" class="refresh-btn" title="Recargar tareas">
+                🔄
+            </button>
+        </div>
+        <div class="stats">
+            <span class="stat-item">Total: <strong id="totalCount">0</strong></span>
+            <span class="stat-item pending">Pendientes: <strong id="pendingCount">0</strong></span>
+            <span class="stat-item completed">Completadas: <strong id="completedCount">0</strong></span>
+        </div>
+    </header>
+
+    <!-- Formulario para agregar nueva tarea -->
+    <section class="add-task-section">
+        <form id="taskForm">
+            <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="¿Qué necesitas hacer hoy?"
+                    required
+            >
+            <button type="submit" class="btn-add">
+                ➕ Agregar
+            </button>
+        </form>
+    </section>
+
+    <!-- Mensaje de error (oculto por defecto) -->
+    <div id="errorMessage" class="error-message" style="display: none;">
+        <p><strong>Error:</strong> <span id="errorText"></span></p>
+        <small>Asegúrate de que tu backend esté corriendo en http://localhost:8080</small>
+    </div>
+
+    <!-- Lista de tareas -->
+    <section class="tasks-section">
+        <h2>Mis Tareas</h2>
+
+        <!-- Indicador de carga -->
+        <div id="loadingIndicator" class="loading" style="display: none;">
+            <p>⏳ Cargando tareas...</p>
+        </div>
+
+        <!-- Mensaje cuando no hay tareas -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <p class="empty-title">No hay tareas aún</p>
+            <p class="empty-subtitle">¡Agrega tu primera tarea arriba! 👆</p>
+        </div>
+
+        <!-- Contenedor de la lista de tareas -->
+        <div id="tasksList" class="tasks-list">
+            <!-- Las tareas se cargarán aquí dinámicamente con JavaScript -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Conectado a: <code>http://localhost:8080/api/tasks</code></p>
+    </footer>
+</div>
+
+<!-- Cargar el archivo JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
